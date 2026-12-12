@@ -84,7 +84,12 @@ export function canPublishAfterApproval(articleCode: string): { allowed: boolean
 // ====== Flow 3: proofing + approval（校对不通过禁止签发） ======
 
 export function checkProofingBeforeApproval(articleCode: string): { canApprove: boolean; failed: EntryRow[]; passed: EntryRow[]; message: string } {
-  const proofings = listRows('proofing').filter(p => String(p['文稿编号'] ?? '') === articleCode)
+  const proofings = listRows('proofing').filter(p => {
+    if (String(p['文稿编号'] ?? '') !== articleCode) return false
+    // 补档补核回执是事后核查记录；暂缓材料尚未提交，都不参与签发判定。
+    const mark = String(p['校对标识'] ?? '')
+    return !mark.startsWith('补核回执-') && !mark.startsWith('暂缓材料-')
+  })
   const failed = proofings.filter(p =>
     p.status === '已核准' && (String(p['校对意见'] ?? '').includes('不通过') || String(p['校对意见'] ?? '').includes('退稿')),
   )

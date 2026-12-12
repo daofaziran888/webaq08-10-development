@@ -1,5 +1,6 @@
 import { MODULE_BY_KEY } from '@/data/modules'
 import { allRows, listRows, resetRows, saveRows } from '@/data/local-store'
+import { appendEvent } from '@/data/event-log'
 import type { ActionResult, EntryRow, ModuleMeta, OverviewResult, PageResult } from '@/data/types'
 import { domainFor } from '@/domain'
 
@@ -45,7 +46,15 @@ export function createEntry(key: string, values: Record<string, string>): Action
     abnormal: false,
   }
   saveRows(key, [...rows, entry])
-  return { ok: true, message: `${meta.entity}已登记` }
+  appendEvent({
+    kind: 'create',
+    module: key,
+    recordId: id,
+    article: String(entry['文稿编号'] ?? entry['公报编号'] ?? entry['交接文稿'] ?? ''),
+    action: '登记',
+    detail: `${meta.entity}已登记`,
+  })
+  return { ok: true, id, message: `${meta.entity}已登记` }
 }
 
 export function runAction(key: string, id: number, action: string): ActionResult {
@@ -76,6 +85,14 @@ export function runAction(key: string, id: number, action: string): ActionResult
   const next = [...rows]
   next[index] = updated
   saveRows(key, next)
+  appendEvent({
+    kind: 'action',
+    module: key,
+    recordId: id,
+    article: String(updated['文稿编号'] ?? updated['公报编号'] ?? updated['交接文稿'] ?? ''),
+    action,
+    detail: `当前状态「${target}」`,
+  })
   return { ok: true, message: `${meta.entity}已${action}，当前状态「${target}」` }
 }
 

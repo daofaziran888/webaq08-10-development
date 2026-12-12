@@ -8,6 +8,8 @@ const router = createRouter({
   routes: [
     { path: '/', name: 'overview', component: Overview },
     { path: '/publication-workflow', name: 'publication-workflow', component: () => import('@/views/PublicationWorkflow.vue') },
+    { path: '/handover', name: 'handover', component: () => import('@/views/HandoverView.vue') },
+    { path: '/archive', name: 'archive', component: () => import('@/views/ArchiveView.vue') },
     { path: '/:moduleKey', name: 'module', component: WorkbenchView, props: true },
   ],
 })

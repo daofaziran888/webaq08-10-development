@@ -131,6 +131,7 @@ import {
   syncArchiveCopiesFromDistribution,
   monthlyStatistics,
 } from '@/domain/cross-module'
+import { signApproval } from '@/domain/handover-workflow'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -408,6 +409,14 @@ async function submitCreate() {
 async function runAction(action: string, row: EntryRow) {
   errorMessage.value = ''
   try {
+    // 审签记录上的签发也按该稿此刻有效的校对结论执行，不能绕过交接台的回执。
+    if (meta.key === 'approval' && action === '签发') {
+      const outcome = signApproval(String(row['文稿编号'] ?? ''), Number(row.id))
+      if (!outcome.ok) throw new Error(outcome.message)
+      crossMessage.value = outcome.message
+      await reload()
+      return
+    }
     const result = await applyAction(meta.key, Number(row.id), action)
     if (!result.ok) throw new Error(result.message)
     await reload()

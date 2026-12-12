@@ -57,3 +57,10 @@ export function resetRows(key: string): EntryRow[] {
 export function storageKey(): string {
   return STORAGE_KEY
 }
+
+// 另一个标签页写入后让缓存失效，签发页才能看到交接台刚办结的回执。
+if (typeof window !== 'undefined' && window.addEventListener) {
+  window.addEventListener('storage', (event) => {
+    if ((event as StorageEvent).key === STORAGE_KEY) cache = null
+  })
+}

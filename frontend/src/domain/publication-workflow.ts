@@ -2,6 +2,7 @@ import { createEntry, runAction } from '@/api/local-service'
 import { listRows } from '@/data/local-store'
 import type { ActionResult, EntryRow } from '@/data/types'
 import { canPublishAfterApproval, checkProofingBeforeApproval } from './cross-module'
+import { signApproval } from './handover-workflow'
 
 function rowsWithCode(module: string, field: string, code: string): EntryRow[] {
   return listRows(module).filter(row => row[field] === code)
@@ -39,9 +40,9 @@ export function runPublicationOperation(code: string, operation: WorkflowOperati
     case 'sign': {
       const record = state.approval.find(row => row.id === id)
       if (!record || record.status === '已撤回') return { ok: false, message: '找不到可签发的审签记录' }
-      if (record.status === '已核准') return { ok: true, message: '这条审签记录已签发' }
-      if (!state.proofingResult.canApprove) return { ok: false, message: state.proofingResult.message }
-      return runAction('approval', id, '签发')
+      // 签发按该稿「此刻」实际有效的校对结论执行；不可签发时当场拒签并冻结依据。
+      const outcome = signApproval(code, id)
+      return { ok: outcome.ok, message: outcome.message }
     }
     case 'publish': {
       const record = state.publication.find(row => row.id === id)

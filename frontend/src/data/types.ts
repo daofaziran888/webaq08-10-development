@@ -31,6 +31,8 @@ export type PageResult = {
 export type ActionResult = {
   ok: boolean
   message: string
+  /** 新建记录时返回的编号，便于调用方继续关联。 */
+  id?: number
 }
 
 export type OverviewResult = {
